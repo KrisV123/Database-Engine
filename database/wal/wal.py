@@ -406,7 +406,8 @@ class WAL(EntryPoints):
                 raise WAL.WALError('Log file is empty')
 
             utils = _CommitUtils(
-                inst_len, data_f, tomb_f, log_f_mm, obj._mmap_align, durability, integrity
+                inst_len, data_f, tomb_f, log_f_mm, table_schema.path / 'data/meta.json',
+                obj._mmap_align, durability, integrity
             )
             offset_tbl_len = obj.get_header(path).offset_tbl_size
 
@@ -604,7 +605,7 @@ class WAL(EntryPoints):
 
             utils = _RollbacUtils(
                 inst_len, data_mm, data_mv, tomb_f,
-                model.path / 'data/meta.json', obj._mmap_align,
+                table_schema.path / 'data/meta.json', obj._mmap_align,
                 durability, integrity
             )
 

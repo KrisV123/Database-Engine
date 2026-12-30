@@ -11,6 +11,35 @@ from database.core.LowBaseModel import LowBaseModel
 from database.core.meta import BaseModelMeta
 from database.core.table_schema import TableSchema
 from tests.test_database.test_model.test import Test
+from tests.test_database.expect_logs import table_schema_dict
+
+class Test_get_table_schema:
+
+    def test_get_table_schema_sanity(self):
+        assert Test._table_schema is None
+        table_schema = Test.get_table_schema()
+        assert Test._table_schema is table_schema
+
+        assert table_schema.model_name == table_schema_dict['model_name']
+        assert list(table_schema.attributes) == table_schema_dict['attributes']
+        assert list(table_schema.primary_key) == table_schema_dict['primary_key']
+        assert table_schema.byte_model == table_schema_dict['byte_model']
+        assert table_schema.durability == table_schema_dict['durability']
+        assert table_schema.integrity == table_schema_dict['integrity']
+
+    def test_get_table_schema_identity(self):
+        table_schema_1 = Test.get_table_schema()
+        table_schema_2 = Test.get_table_schema()
+        assert table_schema_1 is table_schema_2
+
+    def test_get_table_schema_empty_meta(self):
+        table_schema = Test.get_table_schema()
+        open(table_schema.path / 'data/meta.json', 'wb').close()
+        new_table_schema = Test.get_table_schema()
+        assert isinstance(new_table_schema, TableSchema)
+        assert new_table_schema.model_name == table_schema_dict['model_name']
+        assert Test._table_schema is new_table_schema
+
 
 class Test_sanitize:
 
@@ -74,7 +103,7 @@ def model_factory_default_with_params() -> Callable[
             _table_schema: ClassVar[TableSchema | None] = TableSchema(
                 path,
                 'Model',
-                ['id', 'name', 'surname', 'birth_date', 'email', 'phone_num'],
+                ('id', 'name', 'surname', 'birth_date', 'email', 'phone_num'),
                 ('id',),
                 '< I 20s 20s 10s 40s 13s',
                 True,
@@ -116,10 +145,10 @@ def model_factory_2byte_mask() -> Callable[
             _table_schema: ClassVar[TableSchema | None] = TableSchema(
                 path,
                 'Model',
-                [
+                (
                     'id', 'name', 'surname', 'birth_date', 'email',
                     'phone_num', 'address', 'city', 'postal_code'
-                ],
+                ),
                 ('id',),
                 byte_model,
                 True,
@@ -144,7 +173,7 @@ def small_class_factory() -> Callable[[], type]:
             _table_schema: ClassVar[TableSchema | None] = TableSchema(
                 path,
                 'Model',
-                ['id', 'name', 'surname'],
+                ('id', 'name', 'surname'),
                 ('id',),
                 '< I 20s 20s',
                 True,
@@ -174,10 +203,10 @@ def model_factory_2byte_mask_without_params() -> Callable[[], type]:
             _table_schema: ClassVar[TableSchema | None] = TableSchema(
                 path,
                 'Model',
-                [
+                (
                     'id', 'name', 'surname', 'birth_date', 'email',
                     'phone_num', 'address', 'city', 'postal_code'
-                ],
+                ),
                 ('id',),
                 '< I 20s 20s 10s 40s 13s 40s 20s 6s',
                 True,
@@ -281,7 +310,7 @@ class Test_getstate:
             _table_schema: ClassVar[TableSchema | None] = TableSchema(
                 path,
                 'Model',
-                [],
+                (),
                 (),
                 byte_model,
                 True,

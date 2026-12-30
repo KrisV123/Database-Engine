@@ -19,10 +19,10 @@ class Test(HighBaseModel):
     primary_key: ClassVar[tuple[str, ...]] = ('id',)
 
     # CREATED BY METACLASS
-    # byte_model: ClassVar[str] = 'I 20s 20s 10s 40s 13s'
+    # byte_model: ClassVar[str] = '< I 20s 20s 10s 40s 13s'
     # path: ClassVar[Path] = Path(__file__).parent
     # durability: ClassVar[bool] = True
-    # integrity: ClassVar[bool] = False
+    integrity: ClassVar[bool] = True
 
 """
 @WAL.decorator(Test, 'testing')
@@ -66,6 +66,7 @@ def test_2():
         model.send()
 
 if __name__ == '__main__':
+    """
     print('IBA REGEX, lepsie re hladanie')
     times = []
     for i in range(10):
@@ -76,5 +77,6 @@ if __name__ == '__main__':
     priemer = sum(times) / len(times)
     print()
     print('PRIEMER:', priemer)
-    #Test.delete_table()
+    """
+    Test.delete_table()
     #pprint(Test.get_table_schema())

@@ -144,14 +144,6 @@ class LowBaseModel(metaclass=BaseModelMeta):
             mm[rel_start: rel_start + (end - start)] = txt
 
     @classmethod
-    def get_bitmask_prefix(cls, offset: int) -> bytes:
-        "return bytes, that represents offset"
-
-        bit_len = len(cls.get_table_schema().attributes)
-        byte_len = ceil(bit_len / 8)
-        return cls.read_bytes(offset, offset + byte_len)
-
-    @classmethod
     def _flip_prefix_bit(cls, bitmask: memoryview | bytearray, attr_ord: int) -> None:
         "mutate bitmask with flipped bit. Internal method, not meant to be used"
 
@@ -167,7 +159,7 @@ class LowBaseModel(metaclass=BaseModelMeta):
         return prefix[segment] & (1 << (7 - offset)) != 0
 
     @classmethod
-    def is_deleted_flag(cls, pnt: int, mm: mmap.mmap) -> bool:
+    def is_deleted_flag(cls, pnt: int, buffer: mmap.mmap | memoryview) -> bool:
         """
         check if bit in tombstone is set to deleted.
         Input pnt is first byte of instance in database
@@ -184,9 +176,9 @@ class LowBaseModel(metaclass=BaseModelMeta):
         inst_ord = pnt // inst_len
         segment, offset = divmod(inst_ord, 8)
 
-        if segment >= len(mm) or len(mm) == 0:
+        if segment >= len(buffer) or len(buffer) == 0:
             raise IndexError('Pointer check_deleted_flag out of range')
-        return (False if mm[segment] & (1 << (7 - offset)) != 0 else True)
+        return (False if buffer[segment] & (1 << (7 - offset)) != 0 else True)
 
     @classmethod
     def _set_tombstone_flag(cls, pnt: int | None) -> None:
@@ -378,8 +370,8 @@ class LowBaseModel(metaclass=BaseModelMeta):
 
     @classmethod
     def iter_live_offsets(cls,
-                          mm_data: mmap.mmap,
-                          mm_tomb: mmap.mmap,
+                          mm_data: mmap.mmap | memoryview,
+                          mm_tomb: mmap.mmap | memoryview,
                           length: int) -> Generator[int]:
         "returns Generator that return offsets from every undeleted row"
 

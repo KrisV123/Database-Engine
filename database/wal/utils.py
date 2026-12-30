@@ -59,6 +59,7 @@ class _CommitUtils:
     data_f: FileIO
     tomb_f: FileIO
     log_f_mm: mmap.mmap
+    meta_path: Path
     page_align: int
     durability: bool
     integrity: bool
@@ -169,11 +170,18 @@ class _CommitUtils:
         self.tomb_f.truncate(tomb_size)
         IOutils._flush_buffered(self.tomb_f, self.durability)
 
+        with open(self.meta_path, 'w+') as f:
+            IOutils._flush_buffered(f, self.durability)
+            print(f.read())
+
         if self.integrity:
             self.tomb_f.seek(0)
             tomb_data = self.tomb_f.read()
             if int.from_bytes(tomb_data) != 0:
                 raise self.coruption_error
+            with open(self.meta_path, 'r') as f:
+                if len(f.read()) != 0:
+                    raise self.coruption_error
 
         self.set_log_to_applyed(log_pnt, data)
         

@@ -1,5 +1,4 @@
 from __future__ import annotations
-import struct
 import mmap
 from pathlib import Path
 from contextlib import ExitStack
@@ -151,8 +150,8 @@ class HighBaseModel(LowBaseModel):
                 entry = logging.DeleteTableEntry(all_flags, table_schema_bytes)
                 logging(entry)
         else:
-            open(table_schema.tomb_path, 'w').close()
-            open(table_schema.data_path, 'w').close()
+            open(table_schema.tomb_path, 'wb').close()
+            open(table_schema.data_path, 'wb').close()
             open(cls.path / 'data/meta.json', 'w').close()
             cls._table_schema = None
 

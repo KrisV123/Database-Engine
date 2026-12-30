@@ -1,21 +1,26 @@
 DATABAZA:
 
 1,  mozno nieco vymysliet, co kontroluje unikatnost klucov
-2,  urobit vyhladavanie prveho volneho miesta pomocou binary search v kominacii s prefix sum alebo fenwick
+2,  (UROBENE INAC) urobit vyhladavanie prveho volneho miesta pomocou binary search v kominacii s prefix sum alebo fenwick
 3,  asi nieco vymysliet na foreign key
 4,  (HOTOVO) urobit vynutitelny check na tabulke, ze musi byt logovatelna
 5,  asi bude lepsie prepisat join tak, aby mal aj primary_key v riadku a nie iba v kluci slovnika.
     Nedaju sa inac tie parametre lahko identifikovat a mozno sa aj join zjednodusi
     (toto je asi iba pri inner join)
 6,  (HOTOVO) upratat cely WAL, neda sa tak v nom programovat,
-    (ASI ROBENE KTOVI ODLISNYM SPOSOBOM OTVORENIA) vela duplicity ASI niekedy otvara log_f, ked uz je otvoreny a uz df mam
+    (ASI ROBENE KVOLI ODLISNYM SPOSOBOM OTVORENIA) vela duplicity ASI niekedy otvara log_f, ked uz je otvoreny a uz df mam
     (mozno kvoli tomu leakuje fd)
-7,  napisat testy na TableSchema a nezabudnut na testy v integracii s WAL
-8,  pozried sa, ci nieco nepotrebuje dopisat testy (som si isty ze hej)
+7,  (HOTOVO) napisat testy na TableSchema a nezabudnut na testy v integracii s WAL
+8,  (
+        HOTOVO, snad to staci, mozno pridat check,
+        ze sa naozaj spustia spravne vetvy kodu
+        ale to asi nepojde jednoducho
+    )
+    napisat testy pre durability, integirity a pozriet a asi doprogramovat kontroly na delete_table
 
 Robota:
 
-1.  napisat test na unreadable_log parameter a iter_logs(corrupt=True)
+1.  napisat test na unreadable_log parameter a iter_logs(corrupt=True), pozriet sa na dalsie
 2.  (NIKDY NEPOJDE) zariadit, aby metoda set() vracal spravny typ Table
     (aj s vnutornymi parametrami), inac to v praxi nefunguje dobre
 
@@ -54,6 +59,22 @@ Momentalne data v meta.json
 
 Po tomto vsetkom, bude trieda ako vizual pre uzivatela a konfiguracia ale jednotny zdroj pravdy je meta.
 Jedina poziadavka je, ze clovek nemoze rucne manipulovat s meta.json (Mozno casom vynutit cez OS)
+
+
+EXECUTOR:
+
+kazdy node obsahuje:
+- vsetky atributy ako list
+- memoryview na riadok
+
+projekcia:
+- iba odstrani zo zoznamu atributov, tie ktore nechtiec
+
+selekcia:
+- nastavi, ze ma materializacia skoncit
+
+
+
 ____________________________________________________________________________________
 
 TEST 1:

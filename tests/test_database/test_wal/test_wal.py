@@ -5,10 +5,9 @@ there will be failed tests that may not be caused by WAL
 
 from __future__ import annotations
 import os
-import pytest #type:ignore[import-not-found]
+import pytest
 import shutil
 
-import json
 from io import BufferedRandom
 from contextvars import Token
 from collections.abc import Generator, Callable
@@ -593,10 +592,15 @@ class Test_WAL:
 
         def test_commit_delete_table(self, db_one_usage: Test_WAL.Db_one_use_yield):
             assert len(Test.set()) != 0
+            meta_path = Test.path / 'data/meta.json'
+            with open(meta_path, 'r') as f:
+                assert len(f.read()) != 0
 
             with WAL(Test, 'log_specially_made_for_testing'):
                 Test.delete_table()
 
+            with open(meta_path, 'r') as f:
+                assert len(f.read()) == 0
             assert len(Test.set()) == 0
 
         def test_commit_with_class_1(self, clean_db: Callable[[], None]):
@@ -878,9 +882,15 @@ class Test_WAL:
                 Test.delete_table()
                 log_path = log_inst.log_file_path
 
+            meta_path = Test.path / 'data/meta.json'
+            with open(meta_path, 'r') as f:
+                assert len(f.read()) == 0
+
             assert len(Test.set()) == 0
             WAL.rollback(Test, log_path)
             assert Test.set() == init_table
+            with open(meta_path, 'r') as f:
+                assert len(f.read()) != 0
 
         def test_rollback_with_holes(self, db_one_usage: Test_WAL.Db_one_use_yield):
             init_table = Test.set()

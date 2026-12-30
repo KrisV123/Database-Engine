@@ -1,4 +1,4 @@
-import pytest #type:ignore[import-not-found]
+import pytest
 from database.varint import VarInt
 
 class Test_VarInt:
